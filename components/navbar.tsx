@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Menu, ShoppingCart, User, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -10,6 +11,7 @@ import { useCart } from "@/context/cart-context";
 export function Navbar() {
   const [isOpen, setIsOpen] = React.useState(false);
   const { cartCount } = useCart();
+  const pathname = usePathname();
 
   const navLinks = [
     { href: "/", label: "Home" },
@@ -29,15 +31,22 @@ export function Navbar() {
 
         {/* Desktop Nav */}
         <div className="hidden md:flex items-center space-x-6">
-          {navLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="text-sm font-medium transition-colors hover:text-primary"
-            >
-              {link.label}
-            </Link>
-          ))}
+          {navLinks.map((link) => {
+            const isActive = pathname === link.href;
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={`text-sm font-medium transition-colors ${
+                  isActive
+                    ? "text-primary border-b-2 border-primary pb-1"
+                    : "hover:text-primary"
+                }`}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
         </div>
 
         <div className="flex items-center space-x-4">
@@ -70,16 +79,23 @@ export function Navbar() {
             </SheetTrigger>
             <SheetContent side="right" className="w-[85vw] sm:w-[400px]">
               <div className="flex flex-col space-y-4 pt-8 px-4">
-                {navLinks.map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    onClick={() => setIsOpen(false)}
-                    className="text-lg font-medium hover:text-primary py-2 px-2 rounded-md hover:bg-muted transition-colors"
-                  >
-                    {link.label}
-                  </Link>
-                ))}
+                {navLinks.map((link) => {
+                  const isActive = pathname === link.href;
+                  return (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      onClick={() => setIsOpen(false)}
+                      className={`text-lg font-medium py-2 px-2 rounded-md transition-colors ${
+                        isActive
+                          ? "text-primary bg-primary/10 font-semibold"
+                          : "hover:text-primary hover:bg-muted"
+                      }`}
+                    >
+                      {link.label}
+                    </Link>
+                  );
+                })}
                 <div className="pt-4 border-t mt-4">
                   <Link href="/login" onClick={() => setIsOpen(false)}>
                     <Button className="w-full">Login / Sign Up</Button>
